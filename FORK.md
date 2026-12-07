@@ -12,13 +12,12 @@ this page says otherwise.
 
 ## Summary
 
-Status as of 2026-11-25, with upstream `main` merged at `9977794` (PR #66).
+Status as of 2026-12-07, with upstream `main` merged at `d066cbe` (PR #67, v2.5.0).
 
 | Change | Files | Proposed upstream? |
 |---|---|---|
 | [Echoed exception responses are not answered](#echoed-exception-responses-are-not-answered) | component, `tests/server_test.cpp` | Not yet |
 | [The packages load the component from this fork](#the-packages-load-the-component-from-this-fork) | `packages/core.yaml`, `packages/panel/screen_camera.yaml` | No, it names this fork |
-| [The esp32-c3 CI build passes on ESPHome 2026.11](#the-esp32-c3-ci-build-passes-on-esphome-202611) | `tests/esp32-c3.yaml` | Not yet |
 
 Nothing else in `packages/`, `example.yaml` or the README is changed.
 [`flexit-modbus.yaml`](flexit-modbus.yaml) is the configuration of the
@@ -26,7 +25,8 @@ installation behind this fork, built on the packages of `live`.
 [`flexit-test.yaml`](flexit-test.yaml) is the standalone configuration it
 replaces, kept as a fallback.
 
-Earlier differences that are gone, because upstream has them now:
+Earlier differences that are gone, because upstream has them now or they are no
+longer needed:
 
 - **`PRIu32` for the baud rate log.** Upstream PR #36.
 - **Flash persistence can be turned off.** `persist_settings` and
@@ -36,6 +36,11 @@ Earlier differences that are gone, because upstream has them now:
   ESP-ModbusRTUServer branch, tag or commit, and the README describes it. The
   library's `main` has the RS485 echo filter. Library changes go to its `dev`
   first, and upstream's CI builds its own `dev` against it.
+- **The esp32-c3 CI build on ESPHome 2026.11.** ESPHome 2026.11.0 refused a
+  `boot_log_level` (default WARN) less severe than `level`, and
+  `tests/esp32-c3.yaml` sets `level: ERROR`, so this fork added
+  `boot_log_level: ERROR`. ESPHome 2026.11.1 fixed the check, and upstream's
+  file builds as it is.
 
 ## Echoed exception responses are not answered
 
@@ -76,15 +81,6 @@ screen camera fails: "couldn't find remote ref live". The CI builds `esp32` and
 
 The component's branch comes from `flexit_ref` alone, so the packages' `ref:`
 should be `${flexit_ref}` too, as below.
-
-## The esp32-c3 CI build passes on ESPHome 2026.11
-
-The CI installs the latest ESPHome. Since 2026.11.0 the logger checks
-`boot_log_level`, which defaults to WARN, against `level`, and refuses a boot
-level less severe than the global one. `tests/esp32-c3.yaml` sets
-`level: ERROR`, so its build failed config validation, upstream's too. Here it
-also sets `boot_log_level: ERROR`. Only that test is affected, not the
-installation's configuration. Drop this line when upstream fixes it.
 
 ## Using this branch
 
